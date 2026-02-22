@@ -13,10 +13,14 @@ def bert_classify():
     if not message:
         return jsonify({"error": "missing 'message' field in file"}), 400
 
-    label = classify_with_bert(message)
-    confidence = 1.0 if label != "Unclassified" else 0.0
+    result = classify_with_bert(message)
+    confidence = 1.0 if result.label != "Unclassified" else 0.0
 
-    return jsonify({"label": label, "confidence": confidence})
+    return jsonify({
+        "label_id": result.label_id,
+        "label": result.label,
+        "source": result.source,
+        "confidence": confidence})
 
 @bert_app.route("/health")
 def bert_health():
@@ -37,8 +41,12 @@ def llm_classify():
     message = data.get("message", "")
     if not message:
         return jsonify({"error": "missing 'message' field"}), 400
-    label = classify_with_llm(message)
-    return jsonify({"label": label})
+    result = classify_with_llm(message)
+    return jsonify({
+        "label_id": result.label_id,
+        "label": result.label,
+        "source": result.source,
+        "confidence": result.confidence})
 
 @llm_app.route("/health")
 def llm_health():
